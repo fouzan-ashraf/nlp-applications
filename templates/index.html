@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intelligent Spell Checker — NLP &amp; Knowledge Graph Workbench</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='system-ui,-apple-system,Segoe UI,Roboto,sans-serif' font-weight='800' font-size='23' letter-spacing='-0.5' fill='%23ffffff'%3ENLP%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --bg-grad: linear-gradient(180deg, #e2e8f0 0%, #f8fafc 45%);
+      --nav-bg: rgba(255, 255, 255, 0.94);
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --accent: #7c3aed;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --cyan: #0891b2;
+      --hl-nw-text: #991b1b;
+      --hl-rw-text: #92400e;
+      --hl-kg-text: #5b21b6;
+      --svg-bg: #f8fafc;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-grad: radial-gradient(circle at top right, #1e1b4b 0%, #0b1120 45%);
+      --nav-bg: rgba(17, 24, 39, 0.9);
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --accent: #8b5cf6;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --cyan: #06b6d4;
+      --hl-nw-text: #fecaca;
+      --hl-rw-text: #fde68a;
+      --hl-kg-text: #ddd6fe;
+      --svg-bg: #0f172a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg-grad);
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    /* Header */
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.85rem 2rem; background: var(--nav-bg); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1rem; color: white;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+    .brand h1 { font-size: 1.12rem; font-weight: 700; }
+    .brand span { font-size: 0.78rem; color: var(--muted); display: block; }
+
+    .nav-right {
+      display: flex; align-items: center; justify-content: flex-end;
+      gap: 14px; flex: 1 1 auto;
+    }
+    .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    #themeBtn { margin-left: auto; flex-shrink: 0; }
+
+    .tab-btn {
+      background: transparent; color: var(--muted); border: 1px solid transparent;
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.86rem;
+    }
+    .tab-btn:hover { color: var(--text); background: var(--surface-2); }
+    .tab-btn.active {
+      color: var(--primary); background: rgba(37, 99, 235, 0.12);
+      border-color: rgba(37, 99, 235, 0.4);
+    }
+
+    .container { max-width: 1280px; margin: 0 auto; padding: 1.5rem 2rem 3rem; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 1.2rem;
+    }
+    .mode-switch {
+      display: inline-flex; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 4px;
+    }
+    .mode-btn {
+      background: transparent; border: none; color: var(--muted); padding: 8px 14px;
+      border-radius: 7px; cursor: pointer; font-size: 0.85rem; font-weight: 600;
+    }
+    .mode-btn.active { background: var(--primary); color: white; }
+
+    .action-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 8px 14px; border-radius: 8px; font-size: 0.84rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
+    }
+    .btn:hover { border-color: var(--primary); background: var(--surface-2); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border: none; color: white; padding: 9px 20px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-success { background: rgba(5, 150, 105, 0.12); border-color: var(--success); color: var(--success); }
+    .btn-danger { background: rgba(220, 38, 38, 0.12); border-color: var(--danger); color: var(--danger); }
+
+    .input-footer-actions {
+      display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center;
+      gap: 8px; margin-top: 12px;
+    }
+
+    .presets-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 1.2rem; }
+    .presets-label { font-size: 0.78rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .chip {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; cursor: pointer;
+    }
+    .chip:hover, .chip.active-chip { border-color: var(--primary); background: rgba(37, 99, 235, 0.1); color: var(--primary); font-weight: 600; }
+
+    /* KPI & Metrics Strips */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px; margin-bottom: 1.25rem;
+    }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 0.9rem 1.15rem;
+    }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .kpi-val { font-size: 1.55rem; font-weight: 800; margin-top: 4px; }
+    .kpi-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+    .workspace { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 1.25rem; }
+    @media (max-width: 960px) { .workspace { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 1.2rem; margin-bottom: 1.2rem;
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 0.96rem; font-weight: 700; }
+
+    textarea, input[type="text"] {
+      width: 100%; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+      font-size: 0.95rem; font-family: inherit; outline: none;
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    textarea:focus, input[type="text"]:focus { border-color: var(--primary); background: var(--surface); }
+
+    .legend { display: flex; gap: 12px; font-size: 0.78rem; color: var(--muted); }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+
+    .text-display {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; min-height: 80px; font-size: 1rem; line-height: 1.8; white-space: pre-wrap;
+    }
+    .hl-nonword { background: rgba(220, 38, 38, 0.16); border-bottom: 2px solid var(--danger); color: var(--hl-nw-text); padding: 1px 4px; border-radius: 4px; cursor: pointer; font-weight: 600; }
+    .hl-realword { background: rgba(217, 119, 6, 0.18); border-bottom: 2px solid var(--warning); color: var(--hl-rw-text); padding: 1px 4px; border-radius: 4px; cursor: pointer; font-weight: 600; }
+    .hl-kg { background: rgba(124, 58, 237, 0.16); border-bottom: 2px solid var(--accent); color: var(--hl-kg-text); padding: 1px 4px; border-radius: 4px; cursor: pointer; font-weight: 600; }
+
+    .error-list { max-height: 560px; overflow-y: auto; padding-right: 4px; }
+    .err-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 12px;
+    }
+    .err-card.focused { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25); }
+    .err-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .badge { font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; text-transform: uppercase; }
+    .badge-nonword { background: rgba(220, 38, 38, 0.14); color: var(--danger); }
+    .badge-realword { background: rgba(217, 119, 6, 0.15); color: var(--warning); }
+    .badge-kg { background: rgba(124, 58, 237, 0.14); color: var(--accent); }
+
+    .cand-row {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; margin-bottom: 8px; cursor: pointer;
+    }
+    .cand-row:hover { border-color: var(--primary); }
+    .cand-row.selected { border-color: var(--success); background: rgba(5, 150, 105, 0.08); }
+    .cand-head { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 600; }
+
+    .bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+    .bar-item label { font-size: 0.7rem; color: var(--muted); display: flex; justify-content: space-between; }
+    .bar-track { height: 5px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 2px; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .kg-pill {
+      display: inline-block; margin-top: 4px; font-size: 0.74rem; font-family: monospace;
+      background: rgba(124, 58, 237, 0.12); color: var(--accent); padding: 3px 8px; border-radius: 6px;
+      border: 1px solid rgba(124, 58, 237, 0.25);
+    }
+
+    /* Tables & Benchmarks */
+    .bench-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    @media (max-width: 900px) { .bench-grid { grid-template-columns: 1fr; } }
+    .metric-row { margin-bottom: 14px; }
+    .metric-labels { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px; }
+    .bar-lg { height: 11px; background: var(--surface-2); border-radius: 6px; overflow: hidden; margin-bottom: 4px; }
+    .bar-lg div { height: 100%; border-radius: 6px; transition: width 0.45s ease; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; background: var(--surface-2); }
+
+    .formula-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 10px; }
+    .formula-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .formula-box code { display: block; margin-top: 6px; font-size: 0.82rem; color: var(--primary); font-weight: 600; }
+    .formula-box p { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+
+    /* Healthcare KG Explorer Specifics */
+    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 10px; }
+    .guide-step {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+    }
+    .guide-step h4 { font-size: 0.9rem; color: var(--primary); margin-bottom: 6px; }
+    .guide-step p { font-size: 0.83rem; color: var(--muted); }
+
+    .kg-workspace { display: grid; grid-template-columns: 1.45fr 0.75fr; gap: 1.25rem; }
+    @media (max-width: 1024px) { .kg-workspace { grid-template-columns: 1fr; } }
+
+    .svg-wrap {
+      background: var(--svg-bg); border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; position: relative;
+    }
+    .kg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 14px; }
+    .kg-node-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      cursor: pointer; transition: 0.15s;
+    }
+    .kg-node-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .kg-node-card h4 { font-size: 0.95rem; text-transform: capitalize; }
+    .kg-meta { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; background: var(--success); color: white;
+      padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 0.86rem;
+      opacity: 0; pointer-events: none; transition: 0.25s; z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(-4px); }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">
+      <div class="brand-icon">NLP</div>
+      <div>
+        <h1>Intelligent Spell Checker</h1>
+        <span>Assignment 1 &middot; Context-Aware NLP &amp; Multilingual KG</span>
+      </div>
+    </div>
+    <div class="nav-right">
+      <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('workbench', this)">Spell Workbench</button>
+        <button class="tab-btn" onclick="switchTab('benchmark', this)">Evaluation Metrics &amp; Benchmarks</button>
+        <button class="tab-btn" onclick="switchTab('kg', this)">Healthcare KG Explorer</button>
+      </div>
+      <button class="btn" id="themeBtn" onclick="toggleTheme()" title="Switch Light/Dark Theme">&#127769; Dark</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- TAB 1: SPELL WORKBENCH -->
+    <div id="tab-workbench" class="tab-panel active">
+      <div class="toolbar">
+        <div class="mode-switch">
+          <button id="mode-task_a" class="mode-btn active" onclick="setMode('task_a')">Task A: Context-Aware NLP</button>
+          <button id="mode-task_b" class="mode-btn" onclick="setMode('task_b')">Task B: Healthcare KG (EN/ES)</button>
+        </div>
+        <div class="action-group">
+          <button class="btn" onclick="loadRandomSentence()">&#127922; Random Test Sentence</button>
+          <button class="btn" onclick="clearInput()">Clear</button>
+          <button class="btn btn-primary" onclick="runCheck()">&#9889; Analyze &amp; Check Spelling</button>
+        </div>
+      </div>
+
+      <div class="presets-bar" id="presetsBar">
+        <span class="presets-label">Quick Samples:</span>
+      </div>
+
+      <!-- Real-Time Inference KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Words</div>
+          <div class="kpi-val" id="kpiWords">0</div>
+          <div class="kpi-sub">Tokenized words scanned</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Errors Detected</div>
+          <div class="kpi-val" id="kpiErrors" style="color: var(--danger);">0</div>
+          <div class="kpi-sub" id="kpiBreakdown">0 non-word &middot; 0 real-word</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg Confidence</div>
+          <div class="kpi-val" id="kpiConf" style="color: var(--success);">—</div>
+          <div class="kpi-sub">Top-candidate ranking score</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Inference Latency</div>
+          <div class="kpi-val" id="kpiLatency" style="color: var(--cyan);">0 ms</div>
+          <div class="kpi-sub">End-to-end NLP pipeline</div>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Input Text</div>
+              <span id="randomTag" style="font-size:0.78rem; color:var(--primary); font-weight:600;"></span>
+            </div>
+            <textarea id="inputText" placeholder="Type or paste multiple sentences here...">The team will recieve the report tomorrow. Their is a new GPU cluster at BITS Pilani, and we must seperate the logs before deploying the API.</textarea>
+            <div class="input-footer-actions">
+              <button class="btn" onclick="loadRandomSentence()">&#127922; Random Test Sentence</button>
+              <button class="btn" onclick="clearInput()">Clear</button>
+              <button class="btn btn-primary" onclick="runCheck()">&#9889; Analyze &amp; Check Spelling</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Detected Highlights</div>
+              <div class="legend">
+                <span><i class="dot" style="background:var(--danger);"></i>Non-Word</span>
+                <span><i class="dot" style="background:var(--warning);"></i>Real-Word</span>
+                <span><i class="dot" style="background:var(--accent);"></i>KG Entity</span>
+              </div>
+            </div>
+            <div class="text-display" id="highlightedOutput"></div>
+            <div id="kgContextBanner" style="margin-top:10px; font-size:0.8rem; color:var(--muted);"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Final Corrected Output</div>
+              <div class="action-group">
+                <button class="btn btn-success" onclick="acceptAll()">Accept All</button>
+                <button class="btn btn-danger" onclick="rejectAll()">Reject All</button>
+                <button class="btn" onclick="copyCorrected()">Copy Text</button>
+              </div>
+            </div>
+            <div class="text-display" id="correctedOutput" style="border-color: rgba(5,150,105,0.45);"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card" style="height: calc(100% - 1.2rem);">
+            <div class="card-header">
+              <div class="card-title">Ranked Candidates &amp; Score Breakdown</div>
+              <span id="errCountBadge" class="badge badge-nonword">0 Issues</span>
+            </div>
+            <div class="error-list" id="suggestionsPanel"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Live Evaluation Metrics Section directly on Workbench -->
+      <div class="card" style="margin-top: 0.25rem;">
+        <div class="card-header">
+          <div class="card-title">System Evaluation Metrics Snapshot (30-Sentence Task A Benchmark)</div>
+          <div class="action-group">
+            <button class="btn" onclick="document.querySelectorAll('.tab-btn')[1].click()">View Full Metrics &amp; Export &rarr;</button>
+          </div>
+        </div>
+        <div class="kpi-grid" style="margin-bottom:0;" id="workbenchMetricsStrip">
+          <div class="kpi-card"><div class="kpi-label">Precision</div><div class="kpi-val" style="color:var(--primary);">...</div><div class="kpi-sub">Proposed vs Baseline</div></div>
+          <div class="kpi-card"><div class="kpi-label">Recall</div><div class="kpi-val" style="color:var(--cyan);">...</div><div class="kpi-sub">Proposed vs Baseline</div></div>
+          <div class="kpi-card"><div class="kpi-label">F1-Score</div><div class="kpi-val" style="color:var(--success);">...</div><div class="kpi-sub">Proposed vs Baseline</div></div>
+          <div class="kpi-card"><div class="kpi-label">F0.5-Score</div><div class="kpi-val" style="color:var(--accent);">...</div><div class="kpi-sub">Precision-weighted</div></div>
+          <div class="kpi-card"><div class="kpi-label">Correction Acc.</div><div class="kpi-val" style="color:var(--success);">...</div><div class="kpi-sub">Exact fix match</div></div>
+          <div class="kpi-card"><div class="kpi-label">False Corr. Rate</div><div class="kpi-val" style="color:var(--warning);">...</div><div class="kpi-sub">Lower is better</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: EVALUATION METRICS & BENCHMARKS -->
+    <div id="tab-benchmark" class="tab-panel">
+      <div class="toolbar">
+        <div>
+          <h2 style="font-size:1.25rem;">Evaluation Metrics &amp; Live Benchmarks</h2>
+          <p style="color:var(--muted); font-size:0.88rem;">Full comparative evaluation for Task A (30 sentences) and Task B (20 clinical EN/ES sentences).</p>
+        </div>
+        <div class="action-group">
+          <button class="btn" onclick="exportReport('json')">&#11015;&#65039; Export JSON</button>
+          <button class="btn" onclick="exportReport('csv')">&#11015;&#65039; Export CSV</button>
+          <button class="btn btn-primary" onclick="loadBenchmark(true)" id="benchBtn">&#9654; Re-Run Live Benchmark</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Complete Quantitative Comparison Table (Task A &amp; Task B)</div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Model / Strategy</th>
+                <th>Dataset</th>
+                <th>TP / FP / FN / TN</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1-Score</th>
+                <th>F0.5-Score</th>
+                <th>Correction Acc.</th>
+                <th>False Corr. Rate</th>
+              </tr>
+            </thead>
+            <tbody id="metricsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bench-grid" id="benchCharts"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Evaluation Metric Definitions &amp; Calculation Formulas</div>
+        </div>
+        <div class="formula-grid">
+          <div class="formula-box">
+            <strong>Error-Detection Precision</strong>
+            <code>Precision = TP / (TP + FP)</code>
+            <p>Fraction of flagged words that are actual spelling errors. Penalizes false alarms.</p>
+          </div>
+          <div class="formula-box">
+            <strong>Error-Detection Recall</strong>
+            <code>Recall = TP / (TP + FN)</code>
+            <p>Fraction of all actual spelling errors successfully detected by the system.</p>
+          </div>
+          <div class="formula-box">
+            <strong>F1-Score</strong>
+            <code>F1 = 2 &times; (P &times; R) / (P + R)</code>
+            <p>Balanced harmonic mean of detection Precision and Recall.</p>
+          </div>
+          <div class="formula-box">
+            <strong>F0.5-Score (GEC Standard)</strong>
+            <code>F0.5 = 1.25 &times; (P &times; R) / (0.25 &times; P + R)</code>
+            <p>Precision-weighted harmonic mean favoring minimal unnecessary edits.</p>
+          </div>
+          <div class="formula-box">
+            <strong>Correction Accuracy</strong>
+            <code>Acc = Exact Correct Fixes / Total Actual Errors</code>
+            <p>Proportion of actual misspelled words replaced with the exact expected word.</p>
+          </div>
+          <div class="formula-box">
+            <strong>False Correction Rate (FCR)</strong>
+            <code>FCR = FP / (FP + TN)</code>
+            <p>Proportion of valid, correctly spelled words unnecessarily modified (lower is better).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: HEALTHCARE KG EXPLORER -->
+    <div id="tab-kg" class="tab-panel">
+      <!-- Self-Explanatory Guide Banner -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">&#129504; What Is the Healthcare Knowledge Graph &amp; How Does It Work? (Task B)</div>
+          <span id="kgSummary" style="font-size:0.84rem; color:var(--primary); font-weight:700;"></span>
+        </div>
+        <p style="font-size:0.9rem; color:var(--text);">
+          Standard English dictionaries fail on clinical notes because they lack medical drug names, clinical abbreviations, and bilingual (English + Spanish) terms.
+          When <strong>Task B: Healthcare KG (EN/ES)</strong> mode is enabled in the Spell Workbench, the spell checker queries this graph to make smarter, domain-aware corrections:
+        </p>
+        <div class="guide-grid">
+          <div class="guide-step">
+            <h4>1. What Data Is Stored Here?</h4>
+            <p><strong>22 Clinical Entities</strong> (Medications, Conditions, Symptoms, Specialties, Biomarkers), <strong>Spanish (`es`) labels</strong> (e.g., <em>fiebre, asma</em>), <strong>clinical aliases</strong> (e.g., <em>HTN, hgb</em>), and <strong>19 directed relationships</strong>.</p>
+          </div>
+          <div class="guide-step">
+            <h4>2. How Does It Protect Valid Terms?</h4>
+            <p>Any exact English term, Spanish translation, or clinical abbreviation registered in this graph is <strong>protected from false corrections</strong>—so valid inputs like <em>"Patient with HTN visited cardiologia"</em> stay untouched.</p>
+          </div>
+          <div class="guide-step">
+            <h4>3. How Does It Fix Domain Typos?</h4>
+            <p>If a sentence mentions <em>diabetes</em> and a typo <em>metformn</em>, the graph detects the <code>(metformin)-[:TREATS]-&gt;(diabetes)</code> link and boosts <strong>metformin</strong> (+35% KG semantic weight) above generic English words.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Visual Graph + Selected Node Inspector -->
+      <div class="kg-workspace">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Interactive Visual Knowledge Graph (Click Any Node to Inspect)</div>
+            <div class="legend">
+              <span><i class="dot" style="background:#2563eb;"></i>Medication</span>
+              <span><i class="dot" style="background:#dc2626;"></i>Condition</span>
+              <span><i class="dot" style="background:#d97706;"></i>Symptom</span>
+              <span><i class="dot" style="background:#059669;"></i>Specialty / Biomarker</span>
+            </div>
+          </div>
+          <div class="svg-wrap">
+            <svg id="kgSvg" viewBox="0 0 960 520" width="100%" height="auto" style="display:block;"></svg>
+          </div>
+        </div>
+
+        <div class="card" id="kgInspectorCard">
+          <div class="card-header">
+            <div class="card-title">Entity Inspector &amp; Live Test</div>
+          </div>
+          <div id="kgNodeDetail">
+            <p style="color:var(--muted); font-size:0.88rem;">
+              Click any node in the graph on the left (or any card below) to view its bilingual labels, clinical aliases, semantic edges, and launch a live spell-check test.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filterable Directory of All 22 Entities -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Browse All KG Entities, Multilingual Labels &amp; Aliases</div>
+          <div class="action-group" id="kgFilterBar">
+            <button class="chip active-chip" onclick="filterKGNodes('ALL', this)">All (22)</button>
+            <button class="chip" onclick="filterKGNodes('Medication', this)">Medications</button>
+            <button class="chip" onclick="filterKGNodes('Condition', this)">Conditions</button>
+            <button class="chip" onclick="filterKGNodes('Symptom', this)">Symptoms</button>
+            <button class="chip" onclick="filterKGNodes('Specialty', this)">Specialties</button>
+            <button class="chip" onclick="filterKGNodes('Biomarker', this)">Biomarkers</button>
+          </div>
+        </div>
+        <input type="text" id="kgSearchInput" placeholder="Search entity by English name, Spanish label (e.g., fiebre, asma), or alias (e.g., HTN, hgb)..." oninput="renderKGGrid()" style="margin-bottom: 10px;" />
+        <div class="kg-grid" id="kgNodes"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Done!</div>
+
+  <script>
+    let currentMode = "task_a";
+    let origTokens = [];
+    let currentTokens = [];
+    let currentErrors = [];
+    let benchmarkData = null;
+
+    // KG state
+    let kgData = { nodes: [], edges: [] };
+    let activeKGType = "ALL";
+    let selectedKGNode = null;
+
+    // Sample clinical test sentences per KG node for one-click testing
+    const KG_DEMO_SENTENCES = {
+      metformin: "The patient takes metformn for diabetes.",
+      diabetes: "The nurse administered insuln for diabetes.",
+      hypertension: "He suffers from severe hypertnsion and visits cardiology.",
+      lisinopril: "Doctor prescribed lisinoprl for hypertension.",
+      asthma: "She has asma and uses salbutmol.",
+      albuterol: "Use albutrol for asthma relief.",
+      migraine: "Take iboprofen for the migraine.",
+      ibuprofen: "Take iboprofen for the migraine.",
+      pneumonia: "Doctor prescribed amoxicilin for pneumonia.",
+      amoxicillin: "Doctor prescribed amoxicilin for pneumonia.",
+      fever: "The patient has fiebr and needs paracetamol.",
+      paracetamol: "Take paracetmol or tylenol for fever.",
+      influenza: "The patient has a high fevr and influenza.",
+      cough: "Persistent cogh is a symptom of pneumonia.",
+      headache: "Take paracetmol for a severe headache.",
+      dyspnea: "Dyspnea and cough are managed by pulmonology.",
+      cardiology: "Patient with HTN was referred to cardio.",
+      pulmonology: "He visited neumologia for neumona.",
+      anemia: "Low hemoglobn indicates anemia.",
+      hemoglobin: "Check hgb levels to rule out anemia.",
+      insulin: "The nurse administered insuln for diabetes.",
+      arthritis: "Doctor recommended iboprofen for arthritis."
+    };
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      initTheme();
+      await loadPresets();
+      await loadKG();
+      runCheck();
+      loadBenchmark(false);
+    });
+
+    /* Theme Toggle — Light is Default */
+    function initTheme() {
+      const saved = localStorage.getItem("isc_theme_v2") || "light";
+      document.documentElement.setAttribute("data-theme", saved);
+      updateThemeBtn(saved);
+    }
+    function toggleTheme() {
+      const curr = document.documentElement.getAttribute("data-theme");
+      const next = curr === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("isc_theme_v2", next);
+      updateThemeBtn(next);
+      renderKGGraph();
+    }
+    function updateThemeBtn(theme) {
+      document.getElementById("themeBtn").innerHTML = theme === "light" ? "&#127769; Dark" : "&#9728;&#65039; Light";
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + tabId).classList.add("active");
+      if (btn) btn.classList.add("active");
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("mode-" + mode).classList.add("active");
+      runCheck();
+    }
+
+    async function loadPresets() {
+      const res = await fetch("/api/samples");
+      const data = await res.json();
+      const bar = document.getElementById("presetsBar");
+      data.presets.forEach(p => {
+        const btn = document.createElement("button");
+        btn.className = "chip";
+        btn.textContent = p.label;
+        btn.onclick = () => {
+          document.getElementById("inputText").value = p.text;
+          document.getElementById("randomTag").textContent = "Preset: " + p.label;
+          setMode(p.mode);
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    async function loadRandomSentence() {
+      const res = await fetch(`/api/random?mode=${currentMode}`);
+      const data = await res.json();
+      document.getElementById("inputText").value = data.text;
+      document.getElementById("randomTag").textContent = `Random [${data.category}]`;
+      runCheck();
+    }
+
+    function testKGEntityInWorkbench(nodeId) {
+      const sample = KG_DEMO_SENTENCES[nodeId] || `The patient has ${nodeId}.`;
+      document.getElementById("inputText").value = sample;
+      document.getElementById("randomTag").textContent = `KG Demo: ${nodeId}`;
+      switchTab("workbench", document.querySelectorAll(".tab-btn")[0]);
+      setMode("task_b");
+      showToast(`Loaded "${nodeId}" demo in Task B mode`);
+    }
+
+    function clearInput() {
+      document.getElementById("inputText").value = "";
+      document.getElementById("randomTag").textContent = "";
+      document.getElementById("highlightedOutput").innerHTML = "";
+      document.getElementById("correctedOutput").innerText = "";
+      document.getElementById("suggestionsPanel").innerHTML = "";
+      document.getElementById("kpiWords").textContent = "0";
+      document.getElementById("kpiErrors").textContent = "0";
+      document.getElementById("kpiBreakdown").textContent = "0 non-word · 0 real-word · 0 KG";
+      document.getElementById("kpiConf").textContent = "—";
+      document.getElementById("kpiLatency").textContent = "0 ms";
+      document.getElementById("errCountBadge").textContent = "0 Issues";
+    }
+
+    async function runCheck() {
+      const text = document.getElementById("inputText").value;
+      const res = await fetch("/api/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, mode: currentMode })
+      });
+      const data = await res.json();
+
+      origTokens = [...data.tokens];
+      currentTokens = [...data.tokens];
+      currentErrors = data.errors;
+      currentErrors.forEach(err => { currentTokens[err.token_index] = err.recommended; });
+
+      document.getElementById("kpiWords").textContent = data.stats.word_count;
+      document.getElementById("kpiErrors").textContent = data.stats.error_count;
+      document.getElementById("kpiBreakdown").textContent =
+        `${data.stats.non_word_count} non-word · ${data.stats.real_word_count} real-word · ${data.stats.kg_entity_count} KG`;
+      document.getElementById("kpiConf").textContent = (data.stats.avg_confidence * 100).toFixed(1) + "%";
+      document.getElementById("kpiLatency").textContent = data.stats.elapsed_ms + " ms";
+      document.getElementById("errCountBadge").textContent = `${data.stats.error_count} Issues`;
+
+      const kgBanner = document.getElementById("kgContextBanner");
+      kgBanner.innerHTML = (data.kg_context_nodes && data.kg_context_nodes.length)
+        ? `<strong>Active KG Context Entities Detected:</strong> ${data.kg_context_nodes.map(n => `<span class="kg-pill">${n}</span>`).join(" ")}`
+        : "";
+
+      renderWorkspace();
+    }
+
+    function focusError(tokenIndex) {
+      document.querySelectorAll(".err-card").forEach(c => c.classList.remove("focused"));
+      const card = document.getElementById("err-card-" + tokenIndex);
+      if (card) { card.classList.add("focused"); card.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+    }
+
+    function applyChoice(tokenIndex, word) {
+      currentTokens[tokenIndex] = word;
+      document.getElementById("correctedOutput").innerText = currentTokens.join("");
+      renderSuggestions();
+    }
+
+    function acceptAll() {
+      currentErrors.forEach(err => { currentTokens[err.token_index] = err.recommended; });
+      document.getElementById("correctedOutput").innerText = currentTokens.join("");
+      renderSuggestions();
+      showToast("All recommended corrections accepted");
+    }
+
+    function rejectAll() {
+      currentErrors.forEach(err => { currentTokens[err.token_index] = err.original; });
+      document.getElementById("correctedOutput").innerText = currentTokens.join("");
+      renderSuggestions();
+      showToast("Reverted to original text");
+    }
+
+    function copyCorrected() {
+      navigator.clipboard.writeText(currentTokens.join(""));
+      showToast("Corrected text copied to clipboard!");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function renderWorkspace() {
+      const errMap = {};
+      currentErrors.forEach(e => { errMap[e.token_index] = e; });
+
+      document.getElementById("highlightedOutput").innerHTML = origTokens.map((tok, i) => {
+        if (errMap[i]) {
+          const type = errMap[i].error_type;
+          const cls = type === "kg-entity" ? "hl-kg" : (type === "real-word" ? "hl-realword" : "hl-nonword");
+          return `<span class="${cls}" onclick="focusError(${i})" title="Click to inspect (${type})">${tok}</span>`;
+        }
+        return tok;
+      }).join("");
+
+      document.getElementById("correctedOutput").innerText = currentTokens.join("");
+      renderSuggestions();
+    }
+
+    function renderSuggestions() {
+      const panel = document.getElementById("suggestionsPanel");
+      if (currentErrors.length === 0) {
+        panel.innerHTML = `<div style="text-align:center; padding:2rem; color:var(--success);">
+          <div style="font-size:2rem;">&#10004;</div>
+          <strong>No spelling errors detected!</strong>
+          <p style="color:var(--muted); font-size:0.85rem; margin-top:4px;">All words and protected domain terms look clean.</p>
+        </div>`;
+        return;
+      }
+
+      panel.innerHTML = currentErrors.map(err => {
+        const badgeCls = err.error_type === "kg-entity" ? "badge-kg" : (err.error_type === "real-word" ? "badge-realword" : "badge-nonword");
+        const activeWord = currentTokens[err.token_index];
+
+        const candsHtml = err.candidates.map(c => {
+          const word = err.original[0] === err.original[0].toUpperCase()
+            ? c.candidate.charAt(0).toUpperCase() + c.candidate.slice(1)
+            : c.candidate;
+          const isSel = activeWord === word;
+          const kgScore = c.kg_score !== undefined ? c.kg_score : 0;
+          const rels = (c.kg_relations || []).map(r => `<span class="kg-pill">${r}</span>`).join(" ");
+
+          return `<div class="cand-row ${isSel ? 'selected' : ''}" onclick="applyChoice(${err.token_index}, '${word.replace(/'/g, "\\'")}')">
+            <div class="cand-head">
+              <span>${word} ${isSel ? '<span style="color:var(--success);font-size:0.75rem;">&#10003; Active</span>' : ''}</span>
+              <span style="color:var(--primary);">${(c.final_score * 100).toFixed(1)}%</span>
+            </div>
+            <div class="bars">
+              <div class="bar-item">
+                <label><span>Lexical</span><span>${c.lexical_score}</span></label>
+                <div class="bar-track"><div class="bar-fill" style="width:${c.lexical_score * 100}%; background:var(--primary);"></div></div>
+              </div>
+              <div class="bar-item">
+                <label><span>Context</span><span>${c.context_score}</span></label>
+                <div class="bar-track"><div class="bar-fill" style="width:${c.context_score * 100}%; background:var(--warning);"></div></div>
+              </div>
+              <div class="bar-item">
+                <label><span>KG Boost</span><span>${kgScore}</span></label>
+                <div class="bar-track"><div class="bar-fill" style="width:${kgScore * 100}%; background:var(--accent);"></div></div>
+              </div>
+            </div>
+            ${rels ? `<div>${rels}</div>` : ""}
+          </div>`;
+        }).join("");
+
+        return `<div class="err-card" id="err-card-${err.token_index}">
+          <div class="err-top">
+            <div><strong style="color:var(--danger);">${err.original}</strong> &rarr; <strong style="color:var(--success);">${activeWord}</strong></div>
+            <span class="badge ${badgeCls}">${err.error_type}</span>
+          </div>
+          ${candsHtml}
+          <button class="btn" style="width:100%; justify-content:center; margin-top:4px; font-size:0.8rem;"
+            onclick="applyChoice(${err.token_index}, '${err.original.replace(/'/g, "\\'")}')">
+            Keep Original ("${err.original}")
+          </button>
+        </div>`;
+      }).join("");
+    }
+
+    async function loadBenchmark(refresh = false) {
+      const btn = document.getElementById("benchBtn");
+      btn.textContent = "Computing Metrics...";
+      btn.disabled = true;
+
+      const res = await fetch(`/api/benchmark?refresh=${refresh ? 1 : 0}`);
+      benchmarkData = await res.json();
+
+      const aBase = benchmarkData.task_a.baseline;
+      const aProp = benchmarkData.task_a.proposed;
+      const bS1 = benchmarkData.task_b.strategy_1;
+      const bS2 = benchmarkData.task_b.strategy_2;
+
+      document.getElementById("workbenchMetricsStrip").innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">Precision</div><div class="kpi-val" style="color:var(--primary);">${aProp.precision}%</div><div class="kpi-sub">Baseline: ${aBase.precision}%</div></div>
+        <div class="kpi-card"><div class="kpi-label">Recall</div><div class="kpi-val" style="color:var(--cyan);">${aProp.recall}%</div><div class="kpi-sub">Baseline: ${aBase.recall}%</div></div>
+        <div class="kpi-card"><div class="kpi-label">F1-Score</div><div class="kpi-val" style="color:var(--success);">${aProp.f1}%</div><div class="kpi-sub">Baseline: ${aBase.f1}%</div></div>
+        <div class="kpi-card"><div class="kpi-label">F0.5-Score</div><div class="kpi-val" style="color:var(--accent);">${aProp.f05}%</div><div class="kpi-sub">Baseline: ${aBase.f05}%</div></div>
+        <div class="kpi-card"><div class="kpi-label">Correction Acc.</div><div class="kpi-val" style="color:var(--success);">${aProp.accuracy}%</div><div class="kpi-sub">Baseline: ${aBase.accuracy}%</div></div>
+        <div class="kpi-card"><div class="kpi-label">False Corr. Rate</div><div class="kpi-val" style="color:var(--warning);">${aProp.fcr}%</div><div class="kpi-sub">Baseline: ${aBase.fcr}%</div></div>
+      `;
+
+      const tableRows = [
+        ["Task A — Baseline (Dict + Edit Dist)", "30 Sents", aBase],
+        ["Task A — Proposed Intelligent Checker", "30 Sents", aProp],
+        ["Task B — Strategy 1 (Lexical + Context)", "20 Sents", bS1],
+        ["Task B — Strategy 2 (+ Healthcare KG)", "20 Sents", bS2]
+      ];
+      document.getElementById("metricsTableBody").innerHTML = tableRows.map(([name, ds, m]) => `
+        <tr>
+          <td><strong>${name}</strong></td>
+          <td>${ds}</td>
+          <td style="font-family:monospace;">${m.tp} / ${m.fp} / ${m.fn} / ${m.tn}</td>
+          <td>${m.precision}%</td>
+          <td>${m.recall}%</td>
+          <td><strong>${m.f1}%</strong></td>
+          <td>${m.f05}%</td>
+          <td style="color:var(--success);font-weight:700;">${m.accuracy}%</td>
+          <td style="color:var(--warning);">${m.fcr}%</td>
+        </tr>
+      `).join("");
+
+      const aMetrics = [
+        ["Error-Detection Precision", aBase.precision, aProp.precision],
+        ["Error-Detection Recall", aBase.recall, aProp.recall],
+        ["Error-Detection F1-Score", aBase.f1, aProp.f1],
+        ["Correction Accuracy", aBase.accuracy, aProp.accuracy],
+        ["False Correction Rate (Lower is better)", aBase.fcr, aProp.fcr]
+      ];
+      const bMetrics = [
+        ["Exact Sentence Accuracy", bS1.exact_pct, bS2.exact_pct],
+        ["Error-Detection Precision", bS1.precision, bS2.precision],
+        ["Error-Detection Recall", bS1.recall, bS2.recall],
+        ["Correction Accuracy", bS1.accuracy, bS2.accuracy],
+        ["False Correction Rate (Lower is better)", bS1.fcr, bS2.fcr]
+      ];
+
+      const renderBars = (list, label1, label2, grad) => list.map(([lbl, v1, v2]) => `
+        <div class="metric-row">
+          <div class="metric-labels">
+            <strong>${lbl}</strong>
+            <span>${label1}: ${v1}% &nbsp;|&nbsp; <strong style="color:var(--success);">${label2}: ${v2}%</strong></span>
+          </div>
+          <div class="bar-lg"><div style="width:${v1}%; background:#94a3b8;"></div></div>
+          <div class="bar-lg"><div style="width:${v2}%; background:${grad};"></div></div>
+        </div>
+      `).join("");
+
+      document.getElementById("benchCharts").innerHTML = `
+        <div class="card">
+          <div class="card-header"><div class="card-title">Task A: Baseline vs. Proposed (30 Sentences)</div></div>
+          ${renderBars(aMetrics, "Baseline", "Proposed", "linear-gradient(90deg, var(--primary), var(--success))")}
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Task B: Strategy 1 vs. Strategy 2 KG (20 Sentences)</div></div>
+          ${renderBars(bMetrics, "Strat 1", "Strat 2 KG", "linear-gradient(90deg, var(--accent), var(--cyan))")}
+        </div>
+      `;
+
+      btn.textContent = "▶ Re-Run Live Benchmark";
+      btn.disabled = false;
+    }
+
+    function exportReport(format) {
+      if (!benchmarkData) { showToast("Benchmark still loading..."); return; }
+      let content = "", mime = "", filename = "";
+
+      if (format === "json") {
+        content = JSON.stringify(benchmarkData, null, 2);
+        mime = "application/json";
+        filename = "spell_checker_evaluation_report.json";
+      } else {
+        const lines = ["Task,Strategy,Category,Original,Expected,Predicted,ExactMatch"];
+        const appendRows = (task, strat, rows) => rows.forEach(r => {
+          const esc = s => `"${String(s).replace(/"/g, '""')}"`;
+          lines.push([task, strat, esc(r.category), esc(r.original), esc(r.expected), esc(r.predicted), r.exact_match].join(","));
+        });
+        appendRows("TaskA", "Baseline", benchmarkData.task_a.baseline.rows);
+        appendRows("TaskA", "Proposed", benchmarkData.task_a.proposed.rows);
+        appendRows("TaskB", "Strategy1", benchmarkData.task_b.strategy_1.rows);
+        appendRows("TaskB", "Strategy2_KG", benchmarkData.task_b.strategy_2.rows);
+        content = lines.join("\n");
+        mime = "text/csv";
+        filename = "spell_checker_evaluation_report.csv";
+      }
+
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${filename}`);
+    }
+
+    /* Healthcare KG Explorer Logic */
+    async function loadKG() {
+      const res = await fetch("/api/kg");
+      kgData = await res.json();
+      document.getElementById("kgSummary").textContent = `${kgData.nodes.length} Entities · ${kgData.edges.length} Semantic Relationships`;
+      renderKGGraph();
+      renderKGGrid();
+      if (kgData.nodes.length > 0) {
+        selectKGNode("metformin");
+      }
+    }
+
+    function getNodeColor(type) {
+      if (type === "Medication") return "#2563eb";
+      if (type === "Condition") return "#dc2626";
+      if (type === "Symptom") return "#d97706";
+      return "#059669"; // Specialty / Biomarker
+    }
+
+    function renderKGGraph() {
+      const svg = document.getElementById("kgSvg");
+      if (!kgData.nodes.length) return;
+
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const textColor = isDark ? "#f1f5f9" : "#0f172a";
+      const edgeDefault = isDark ? "#475569" : "#94a3b8";
+
+      // 3-Column Structured Layout: Medications (Left), Conditions (Center), Symptoms & Specialties/Biomarkers (Right)
+      const meds = kgData.nodes.filter(n => n.type === "Medication");
+      const conds = kgData.nodes.filter(n => n.type === "Condition");
+      const rightCol = kgData.nodes.filter(n => ["Symptom", "Specialty", "Biomarker"].includes(n.type));
+
+      const pos = {};
+      meds.forEach((n, i) => { pos[n.id] = { x: 145, y: 55 + i * 68 }; });
+      conds.forEach((n, i) => { pos[n.id] = { x: 480, y: 45 + i * 61 }; });
+      rightCol.forEach((n, i) => { pos[n.id] = { x: 815, y: 55 + i * 68 }; });
+
+      const connectedEdges = selectedKGNode
+        ? kgData.edges.filter(e => e.source === selectedKGNode || e.target === selectedKGNode)
+        : [];
+      const neighborIds = new Set(selectedKGNode ? [selectedKGNode] : []);
+      connectedEdges.forEach(e => { neighborIds.add(e.source); neighborIds.add(e.target); });
+
+      let html = `
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="${edgeDefault}" />
+          </marker>
+          <marker id="arrow-active" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed" />
+          </marker>
+        </defs>
+        <text x="145" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">MEDICATIONS (7)</text>
+        <text x="480" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">CONDITIONS (8)</text>
+        <text x="815" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">SYMPTOMS &amp; SPECIALTIES (7)</text>
+      `;
+
+      // Draw edges
+      kgData.edges.forEach(e => {
+        const p1 = pos[e.source];
+        const p2 = pos[e.target];
+        if (!p1 || !p2) return;
+        const isActive = selectedKGNode && (e.source === selectedKGNode || e.target === selectedKGNode);
+        const opacity = selectedKGNode ? (isActive ? "1" : "0.18") : "0.65";
+        const stroke = isActive ? "#7c3aed" : edgeDefault;
+        const width = isActive ? "2.4" : "1.3";
+        const marker = isActive ? "url(#arrow-active)" : "url(#arrow)";
+
+        // Slight curve for top cross-column edges
+        const isLong = Math.abs(p1.x - p2.x) > 400;
+        const mx = (p1.x + p2.x) / 2;
+        const my = isLong ? Math.min(p1.y, p2.y) - 38 : (p1.y + p2.y) / 2;
+
+        html += `<path d="M ${p1.x} ${p1.y} Q ${mx} ${my} ${p2.x} ${p2.y}"
+          fill="none" stroke="${stroke}" stroke-width="${width}" opacity="${opacity}" marker-end="${marker}" />`;
+
+        if (isActive) {
+          html += `<rect x="${mx - 42}" y="${my - 9}" width="84" height="16" rx="4" fill="#7c3aed" />
+                   <text x="${mx}" y="${my + 2}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">${e.relation}</text>`;
+        }
+      });
+
+      // Draw nodes
+      kgData.nodes.forEach(n => {
+        const p = pos[n.id];
+        if (!p) return;
+        const color = getNodeColor(n.type);
+        const isSel = selectedKGNode === n.id;
+        const dimmed = selectedKGNode && !neighborIds.has(n.id);
+        const opacity = dimmed ? "0.32" : "1";
+
+        html += `<g transform="translate(${p.x}, ${p.y})" style="cursor:pointer;" opacity="${opacity}" onclick="selectKGNode('${n.id}')">
+          <rect x="-66" y="-17" width="132" height="34" rx="17"
+            fill="${isSel ? color : (isDark ? '#1e293b' : '#ffffff')}"
+            stroke="${color}" stroke-width="${isSel ? '3' : '2'}" />
+          <text x="0" y="4" text-anchor="middle" font-size="11.5" font-weight="700"
+            fill="${isSel ? '#ffffff' : textColor}">${n.en}</text>
+        </g>`;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    function selectKGNode(nodeId) {
+      selectedKGNode = nodeId;
+      renderKGGraph();
+
+      const node = kgData.nodes.find(n => n.id === nodeId);
+      if (!node) return;
+
+      const rels = kgData.edges.filter(e => e.source === nodeId || e.target === nodeId);
+      const relHtml = rels.length
+        ? rels.map(r => `<div class="kg-pill" style="display:block; margin-bottom:6px;">(${r.source}) -[:${r.relation}]-&gt; (${r.target})</div>`).join("")
+        : `<p style="color:var(--muted); font-size:0.82rem;">No direct edges.</p>`;
+
+      document.getElementById("kgNodeDetail").innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="text-transform:capitalize; font-size:1.15rem;">${node.en}</h3>
+          <span class="badge badge-kg">${node.type}</span>
+        </div>
+        <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:12px; font-size:0.85rem;">
+          <div><strong>English Label:</strong> ${node.en}</div>
+          <div><strong>Spanish Label (es):</strong> ${node.es || "—"}</div>
+          <div><strong>Clinical Aliases:</strong> ${node.aliases.length ? node.aliases.join(", ") : "None"}</div>
+        </div>
+        <div style="margin-bottom:14px;">
+          <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--muted); margin-bottom:6px;">
+            Connected Semantic Triples (${rels.length})
+          </div>
+          ${relHtml}
+        </div>
+        <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="testKGEntityInWorkbench('${node.id}')">
+          &#9889; Test "${node.en}" in Spell Workbench
+        </button>
+      `;
+    }
+
+    function filterKGNodes(type, btn) {
+      activeKGType = type;
+      document.querySelectorAll("#kgFilterBar .chip").forEach(c => c.classList.remove("active-chip"));
+      btn.classList.add("active-chip");
+      renderKGGrid();
+    }
+
+    function renderKGGrid() {
+      const q = (document.getElementById("kgSearchInput").value || "").toLowerCase().trim();
+      const filtered = kgData.nodes.filter(n => {
+        const typeOk = activeKGType === "ALL" || n.type === activeKGType;
+        const textOk = !q ||
+          n.en.toLowerCase().includes(q) ||
+          (n.es && n.es.toLowerCase().includes(q)) ||
+          n.aliases.some(a => a.toLowerCase().includes(q));
+        return typeOk && textOk;
+      });
+
+      document.getElementById("kgNodes").innerHTML = filtered.map(n => `
+        <div class="kg-node-card" onclick="selectKGNode('${n.id}'); window.scrollTo({top: 260, behavior: 'smooth'});">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h4>${n.en}</h4>
+            <span class="badge badge-kg">${n.type}</span>
+          </div>
+          <div class="kg-meta">Spanish (es): <strong>${n.es || "—"}</strong></div>
+          <div class="kg-meta">Aliases: ${n.aliases.length ? n.aliases.join(", ") : "None"}</div>
+          <div style="margin-top:8px;">
+            <button class="btn" style="padding:4px 10px; font-size:0.76rem;" onclick="event.stopPropagation(); testKGEntityInWorkbench('${n.id}')">
+              Test in Workbench &rarr;
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+  </script>
+</body>
+</html>

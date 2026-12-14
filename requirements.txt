@@ -1,0 +1,6 @@
+flask==3.0.3
+nltk==3.9.1
+jellyfish==1.1.0
+wordfreq==3.1.1
+networkx==3.3
+alt-profanity-check==1.9.1
