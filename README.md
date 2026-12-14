@@ -1,12 +1,4 @@
-# NLP Applications
-
-Coursework, assignments, and applied Natural Language Processing (NLP) projects developed as part of the **M.Tech in Artificial Intelligence & Machine Learning** program (**BITS Pilani WILP**).
-
----
-
-## Projects & Assignments
-
-### Assignment 1: Intelligent Spell Checker with Knowledge Graph-Assisted Multilingual Correction
+### NLP Applications Assignment 1: Intelligent Spell Checker with Knowledge Graph-Assisted Multilingual Correction
 A web-based, context-aware spell-checking system extended with a lightweight multilingual Knowledge Graph for domain-specific correction.
 
 #### Task A — Intelligent Context-Aware Spell Checker
