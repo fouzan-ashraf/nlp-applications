@@ -195,7 +195,7 @@ nlp-applications/
 ├── kg_spell_checker.py       # Healthcare Multilingual KG & KGEnhancedSpellChecker (Task B)
 ├── eval_task_a.py            # 30-sentence labelled dataset & Task A evaluation script
 ├── eval_task_b.py            # 20-sentence labelled dataset & Task B Strategy 1 vs. 2 script
-├── Technical-Report.docx
+├── Group65_NLP_Assignment1_PS5.pdf         # Final Technical Report
 └── templates/
     └── index.html            # Interactive web UI (Workbench, Benchmarks, KG Explorer)
 ```
