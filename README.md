@@ -195,6 +195,7 @@ nlp-applications/
 ├── kg_spell_checker.py       # Healthcare Multilingual KG & KGEnhancedSpellChecker (Task B)
 ├── eval_task_a.py            # 30-sentence labelled dataset & Task A evaluation script
 ├── eval_task_b.py            # 20-sentence labelled dataset & Task B Strategy 1 vs. 2 script
+├── Group65_NLP_Assignment1_PS5.pdf         # Final Technical Report
 └── templates/
     └── index.html            # Interactive web UI (Workbench, Benchmarks, KG Explorer)
 ```
@@ -206,14 +207,14 @@ nlp-applications/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/<your-username>/nlp-applications.git
+git clone https://github.com/fouzan-ashraf/nlp-applications.git
 cd nlp-applications
 ```
 
 ### 2. Create and Activate a Virtual Environment
 
 ```bash
-python3 -m venv venv
+python -m venv venv
 
 # Linux / macOS (Virtual Lab):
 source venv/bin/activate
@@ -234,13 +235,13 @@ pip install -r requirements.txt
 Download the `brown` corpus (bigram language model), `words` corpus (clean vocabulary), `wordnet` / `omw-1.4` (Wu-Palmer semantic similarity), and `punkt` / `punkt_tab` tokenizers:
 
 ```bash
-python3 -c "import nltk; nltk.download('brown'); nltk.download('words'); nltk.download('wordnet'); nltk.download('omw-1.4'); nltk.download('punkt'); nltk.download('punkt_tab')"
+python -c "import nltk; nltk.download('brown'); nltk.download('words'); nltk.download('wordnet'); nltk.download('omw-1.4'); nltk.download('punkt'); nltk.download('punkt_tab')"
 ```
 
 **Optional (Local Virtual Lab Directory):** If your lab environment resets user home directories across sessions, download NLTK corpora into a local `./nltk_data` folder:
 
 ```bash
-python3 -c "import nltk; [nltk.download(p, download_dir='./nltk_data') for p in ['brown','words','wordnet','omw-1.4','punkt','punkt_tab']]"
+python -c "import nltk; [nltk.download(p, download_dir='./nltk_data') for p in ['brown','words','wordnet','omw-1.4','punkt','punkt_tab']]"
 ```
 
 ---
@@ -252,7 +253,7 @@ python3 -c "import nltk; [nltk.download(p, download_dir='./nltk_data') for p in 
 Start the Flask server from the repository root:
 
 ```bash
-python3 app.py
+python app.py
 ```
 
 1. Open `http://127.0.0.1:5000` in your browser.
@@ -264,7 +265,7 @@ python3 app.py
 #### Task A Evaluation (30 Sentences — Baseline vs. Proposed)
 
 ```bash
-python3 eval_task_a.py
+python eval_task_a.py
 ```
 
 Computes token-level `TP`, `FP`, `FN`, `TN`, **Error Detection Precision**, **Recall**, **F1-Score**, **Correction Accuracy**, and **False Correction Rate** for both `BaselineSpellChecker` and `IntelligentSpellChecker`.
@@ -272,7 +273,7 @@ Computes token-level `TP`, `FP`, `FN`, `TN`, **Error Detection Precision**, **Re
 #### Task B Evaluation (20 Sentences — Strategy 1 vs. Strategy 2 with KG)
 
 ```bash
-python3 eval_task_b.py
+python eval_task_b.py
 ```
 
 Compares **Strategy 1** (Lexical + Contextual) against **Strategy 2** (Lexical + Contextual + Healthcare Multilingual KG) across English clinical sentences, clinical abbreviations, and English-Spanish code-switched text, printing sentence-level results and KG relation traces.
