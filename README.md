@@ -196,6 +196,7 @@ nlp-applications/
 ├── eval_task_a.py            # 30-sentence labelled dataset & Task A evaluation script
 ├── eval_task_b.py            # 20-sentence labelled dataset & Task B Strategy 1 vs. 2 script
 ├── Group65_NLP_Assignment1_PS5.pdf         # Final Technical Report
+├── perturbation_experiment.py # Deterministic KG perturbation experiments (Task B, seed 42)
 └── templates/
     └── index.html            # Interactive web UI (Workbench, Benchmarks, KG Explorer)
 ```
@@ -277,6 +278,25 @@ python eval_task_b.py
 ```
 
 Compares **Strategy 1** (Lexical + Contextual) against **Strategy 2** (Lexical + Contextual + Healthcare Multilingual KG) across English clinical sentences, clinical abbreviations, and English-Spanish code-switched text, printing sentence-level results and KG relation traces.
+
+
+#### Task B Knowledge Graph Perturbation Experiments (`perturbation_experiment.py`)
+
+```bash
+python perturbation_experiment.py
+```
+
+Deterministically evaluates how Strategy 2's exact-sentence accuracy on the 20-sentence Task B dataset responds when the Healthcare Knowledge Graph is modified (fixed SEED = 42 for exact reproducibility). It swaps a perturbed copy of the graph into KGEnhancedSpellChecker, rebuilds the surface-form index, and prints a comparison table across five regimes:
+
+Unperturbed KG — Full 22 nodes, 19 directed edges, EN/ES labels, and clinical aliases (80.0%, 16/20).
+
+Edge Removal (25%) — Randomly drops 5 of 19 directed edges (80.0%, 16/20, no change).
+
+Edge Removal (50%) — Randomly drops 10 of 19 directed edges (80.0%, 16/20, no change).
+
+Spanish / Alias Removal — Strips all Spanish (es) labels and clinical aliases (75.0%, 15/20, -5.0 pts).
+
+Spurious Edge Injection — Injects 4 contradictory TREATS edges such as metformin -> asthma (80.0%, 16/20, no change).
 
 ---
 
