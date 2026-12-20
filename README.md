@@ -14,8 +14,8 @@ A web-based, context-aware spell-checking workbench built with Python, Flask, Ne
 | Member Name | BITS ID | Key Contributions |
 | :--- | :--- | :--- |
 | **Fouzan Ashraf** | `2025ab05236` | System architecture, core NLP spell-checking engine (`spell_checker.py`), Flask REST API backend (`app.py`), and end-to-end integration |
-| **Ganesh Kumar P** | `2025aa05244` | Healthcare multilingual Knowledge Graph & Strategy 2 engine (`kg_spell_checker.py`), KG perturbation experiments, and literature synthesis |
-| **Chanchal R** | `2025aa05494` | Labelled evaluation datasets (`eval_task_a.py` & `eval_task_b.py`), quantitative benchmarking, failure case analysis, and metric verification |
+| **Ganesh Kumar P** | `2025aa05244` | Healthcare multilingual Knowledge Graph & Strategy 2 engine (`kg_spell_checker.py`) and literature synthesis |
+| **Chanchal R** | `2025aa05494` | Labelled evaluation datasets (`eval_task_a.py` & `eval_task_b.py`), quantitative benchmarking, Perturbation Experiment (perturbation_experiment.py), Error analysis, and metric verification |
 | **Chirag Maheshwari** | `2025aa05580` | Interactive web frontend workbench & SVG Knowledge Graph explorer (`templates/index.html`), virtual lab testing, and technical documentation |
 
 ---
